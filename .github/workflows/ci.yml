@@ -56,7 +56,7 @@ jobs:
       # downloads when dependencies change, instead of depending on GitHub
       # release downloads (which fail intermittently) on every run.
       - name: Cache native asset downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .dart_tool/hooks_runner/shared
           key: hooks-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
