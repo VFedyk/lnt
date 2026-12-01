@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:language_nerd_tools/domain/entities/collection.dart';
 import 'package:language_nerd_tools/domain/entities/language.dart';
 import 'package:language_nerd_tools/domain/entities/text_document.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
 import 'package:language_nerd_tools/presentation/theme/app_theme.dart';
 import 'package:language_nerd_tools/presentation/widgets/library/library_grid_content.dart';
@@ -68,8 +69,8 @@ void main() {
           );
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
         locale: const Locale('en'),
         theme: AppTheme.light(),
         home: Scaffold(body: content),

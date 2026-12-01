@@ -7,6 +7,7 @@ import 'package:language_nerd_tools/domain/entities/language.dart';
 import 'package:language_nerd_tools/domain/value_objects/review_scope.dart';
 import 'package:language_nerd_tools/domain/value_objects/term_status.dart';
 import 'package:language_nerd_tools/presentation/controllers/flashcard_review_controller.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
 import 'package:language_nerd_tools/presentation/models/review_session_spec.dart';
 import 'package:language_nerd_tools/presentation/screens/flashcard_review_screen.dart';
@@ -185,8 +186,8 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
         home: FlashcardReviewScreen(spec: spec),
       ));
     });

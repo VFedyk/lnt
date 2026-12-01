@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
 import 'package:language_nerd_tools/presentation/widgets/settings/dictionary_settings_section.dart';
 
@@ -13,8 +14,8 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: appSupportedLocales,
         locale: const Locale('en'),
         home: Builder(
           builder: (context) => Scaffold(

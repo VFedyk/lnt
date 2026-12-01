@@ -1,13 +1,10 @@
 import 'dart:io';
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:language_nerd_tools/domain/entities/language.dart';
 import 'package:language_nerd_tools/domain/entities/text_document.dart';
-import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/presentation/screens/text_edit_screen.dart';
 import 'package:language_nerd_tools/presentation/widgets/reader/reader_context_menu.dart';
 import 'package:language_nerd_tools/utils/cover_image_helper.dart';
@@ -34,13 +31,8 @@ Future<void> _open(
   void Function(TextDocument?)? onResult,
 }) async {
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: appSupportedLocales,
     home: Builder(
       builder: (context) => Scaffold(
         body: TextButton(

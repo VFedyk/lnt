@@ -1,12 +1,9 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:language_nerd_tools/domain/entities/language.dart';
-import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/presentation/widgets/languages/language_presets.dart';
 import 'package:language_nerd_tools/presentation/widgets/shared/language_quick_picker.dart';
 
@@ -20,13 +17,8 @@ Future<void> _pump(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(MaterialApp(
     locale: const Locale('en'),
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: appSupportedLocales,
     home: Scaffold(
       body: LanguageQuickPicker(
         existingCodes: existing,

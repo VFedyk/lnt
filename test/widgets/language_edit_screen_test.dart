@@ -1,12 +1,9 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:language_nerd_tools/domain/entities/language.dart';
 import 'package:language_nerd_tools/domain/value_objects/text_parsing_defaults.dart';
-import 'package:language_nerd_tools/l10n/generated/app_localizations.dart';
+import 'package:language_nerd_tools/l10n/app_localizations_setup.dart';
 import 'package:language_nerd_tools/presentation/screens/language_edit_screen.dart';
 import 'package:language_nerd_tools/service_locator.dart';
 import 'package:language_nerd_tools/services/settings_service.dart';
@@ -15,13 +12,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> _pump(WidgetTester tester, Language? lang,
     {required void Function(Language?) onPop, bool openAdvanced = true}) async {
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: const [
-      AppLocalizations.delegate,
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
-    ],
-    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: appSupportedLocales,
     home: Builder(
       builder: (context) => Scaffold(
         body: TextButton(

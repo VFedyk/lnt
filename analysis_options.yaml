@@ -16,6 +16,10 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # gen-l10n output: its template still uses the Material/Cupertino
+    # delegates deprecated in flutter_localizations (Flutter 3.50). The app
+    # uses lib/l10n/app_localizations_setup.dart instead.
+    - lib/l10n/generated/**
 include: package:flutter_lints/flutter.yaml
 
 linter:
