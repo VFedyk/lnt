@@ -265,7 +265,7 @@ All calls except `pushEvents` retry up to 3× on transient network errors with e
 
 ## CI/CD
 
-- **GitHub Actions**: `.github/workflows/ci.yml` — runs `flutter analyze` and `flutter test` on push/PR to main; only triggers on changes to `lib/`, `test/`, platform dirs, or `pubspec.*`
+- **GitHub Actions**: `.github/workflows/ci.yml` — runs `flutter analyze` and `flutter test` on push/PR to main; only triggers on changes to `lib/`, `test/`, platform dirs, `pubspec.*`, or the workflow file itself. The test job apt-installs `pkg-config libgtk-3-dev libx11-dev libxi-dev` first: `cnativeapi` (via `window_manager` → `nativeapi_flutter`) compiles native code in a build hook that `flutter test` runs for the Linux host
 - Xcode Cloud: `ios/ci_scripts/ci_post_clone.sh` and `macos/ci_scripts/ci_post_clone.sh`
 - macOS ephemeral xcfilelists must be committed (excluded from gitignore via negation pattern)
 
