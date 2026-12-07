@@ -4,6 +4,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../service_locator.dart';
 import '../../utils/constants.dart';
 import '../../utils/radicals.dart';
+import '../widgets/shared/stroke_quiz/stroke_quiz_animation.dart';
 import '../widgets/shared/stroke_quiz/stroke_quiz_events.dart';
 import '../widgets/shared/stroke_quiz/stroke_quiz_widget.dart';
 
@@ -24,6 +25,11 @@ class _RadicalWritingScreenState extends State<RadicalWritingScreen> {
   void _onEvent(StrokeQuizEvent event) {
     if (!mounted) return;
     switch (event) {
+      case StrokeQuizLoaded(:final totalStrokes):
+        setState(() {
+          _strokesDone = 0;
+          _totalStrokes = totalStrokes;
+        });
       case StrokeQuizCorrectStroke(:final strokeNum, :final totalStrokes):
         setState(() {
           _strokesDone = strokeNum + 1;
@@ -36,7 +42,10 @@ class _RadicalWritingScreenState extends State<RadicalWritingScreen> {
           _mistakes = totalMistakes;
         });
         db.radicalProgress.recordCompletion(widget.radical.char);
-        _showCompleteDialog();
+        // Let the completion flash play before the dialog covers it.
+        Future<void>.delayed(StrokeQuizAnimation.completionFlashDuration, () {
+          if (mounted) _showCompleteDialog();
+        });
       case StrokeQuizLoadError():
         break;
     }

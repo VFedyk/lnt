@@ -50,6 +50,9 @@ class StrokeQuizAnimation {
   /// Half of `strokeHighlightDuration * 2` (quizActions.highlightCompleteChar).
   static const completionFlashHalf = Duration(milliseconds: 200);
 
+  /// The whole completion flash (in, then out).
+  static const completionFlashDuration = Duration(milliseconds: 400);
+
   /// Length in ms of each of the hint's two phases
   /// (characterActions.highlightStroke).
   static double hintPhaseMs(double strokeLength) =>

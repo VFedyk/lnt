@@ -111,17 +111,18 @@ void main() {
 
   testWidgets('drawing 一 correctly completes the quiz', (tester) async {
     final events = await pumpQuiz(tester, _FakeStrokeData(radicals));
+    expect((events.single as StrokeQuizLoaded).totalStrokes, 1);
     await draw(tester, median('一', 0));
 
-    expect(events, hasLength(2));
-    final correct = events[0] as StrokeQuizCorrectStroke;
+    expect(events, hasLength(3));
+    final correct = events[1] as StrokeQuizCorrectStroke;
     expect(correct.strokeNum, 0);
     expect(correct.totalStrokes, 1);
-    expect((events[1] as StrokeQuizComplete).totalMistakes, 0);
+    expect((events[2] as StrokeQuizComplete).totalMistakes, 0);
 
     // Further input is ignored once complete.
     await draw(tester, median('一', 0));
-    expect(events, hasLength(2));
+    expect(events, hasLength(3));
     await tester.pumpAndSettle();
   });
 
@@ -129,9 +130,46 @@ void main() {
     final events = await pumpQuiz(tester, _FakeStrokeData(radicals));
     await draw(tester, median('一', 0).reversed.toList());
 
-    final mistake = events.single as StrokeQuizMistake;
+    final mistake = events.whereType<StrokeQuizMistake>().single;
     expect(mistake.strokeNum, 0);
     expect(mistake.isBackwards, isTrue);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a short dab below the touch slop is graded as a mistake',
+      (tester) async {
+    final events = await pumpQuiz(tester, _FakeStrokeData(radicals));
+    // ~16 character units ≈ 5 px on this surface.
+    await draw(tester, const [(x: 500, y: 400), (x: 516, y: 400)]);
+    expect(events.whereType<StrokeQuizMistake>(), hasLength(1));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a tap is a single-point stroke and is ignored', (tester) async {
+    final events = await pumpQuiz(tester, _FakeStrokeData(radicals));
+    await tester.tapAt(tester.getCenter(find.byType(StrokeQuizWidget)));
+    await tester.pumpAndSettle();
+    expect(events, hasLength(1), reason: 'only the loaded event');
+
+    await draw(tester, median('一', 0));
+    expect(events.last, isA<StrokeQuizComplete>());
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('changing the character without a new key starts a new quiz',
+      (tester) async {
+    final service = _FakeStrokeData(radicals);
+    await pumpQuiz(tester, service);
+    await draw(tester, median('一', 0).reversed.toList()); // one mistake
+
+    final events = await pumpQuiz(tester, service, character: '口');
+    expect(service.calls, 2);
+    expect((events.single as StrokeQuizLoaded).totalStrokes, 3);
+
+    await draw(tester, median('口', 0));
+    final correct = events.whereType<StrokeQuizCorrectStroke>().single;
+    expect(correct.strokeNum, 0);
+    expect(correct.totalStrokes, 3);
     await tester.pumpAndSettle();
   });
 
@@ -158,7 +196,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(events, hasLength(1), reason: 'no second error event');
+    expect(events, hasLength(2), reason: 'no second error event');
+    expect((events.last as StrokeQuizLoaded).totalStrokes, 1);
   });
 
   testWidgets('animations finish and the ticker stops (hint + completion)',

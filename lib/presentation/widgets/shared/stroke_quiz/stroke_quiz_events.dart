@@ -1,6 +1,16 @@
 /// Events surfaced by [StrokeQuizWidget].
 sealed class StrokeQuizEvent {}
 
+/// Stroke data is loaded and the quiz is ready for input. Emitted once per
+/// character (again after a successful Retry or a character change).
+final class StrokeQuizLoaded extends StrokeQuizEvent {
+  final int totalStrokes;
+  StrokeQuizLoaded(this.totalStrokes);
+
+  @override
+  String toString() => 'StrokeQuizLoaded($totalStrokes)';
+}
+
 /// Stroke [strokeNum] (0-based) was accepted.
 final class StrokeQuizCorrectStroke extends StrokeQuizEvent {
   final int strokeNum;

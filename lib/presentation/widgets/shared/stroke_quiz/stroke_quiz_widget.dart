@@ -78,6 +78,7 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
   Positioner? _positioner;
 
   int? _activeStroke;
+  int? _activePointer;
   final List<HwPoint> _activePoints = [];
 
   Duration get _now => widget.clock?.call() ?? _clock.elapsed;
@@ -85,6 +86,28 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  /// A new character (or data source) starts a fresh quiz, as a new key
+  /// would. `leniency` and `showHintAfterMisses` are read when the quiz is
+  /// built, so changing only those takes effect on the next character.
+  @override
+  void didUpdateWidget(StrokeQuizWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.character == widget.character &&
+        oldWidget.strokeDataService == widget.strokeDataService) {
+      return;
+    }
+    _data = null;
+    _quiz = null;
+    _animation = null;
+    _strokePaths = const [];
+    _hintPaths = const [];
+    _activeStroke = null;
+    _activePointer = null;
+    _activePoints.clear();
+    _phase = _Phase.loading; // build() follows; no setState needed.
     _load();
   }
 
@@ -122,6 +145,7 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
         _hintPaths = hintPaths;
         _phase = _Phase.ready;
       });
+      widget.onEvent?.call(StrokeQuizLoaded(data.strokes.length));
     } catch (e) {
       if (!mounted || generation != _loadGeneration) return;
       setState(() => _phase = _Phase.error);
@@ -155,10 +179,19 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
   bool get _acceptsInput =>
       _phase == _Phase.ready && _quiz != null && !_quiz!.isComplete;
 
-  void _onPanStart(DragStartDetails d) {
+  // Raw pointer events rather than a pan recognizer: a pan only starts after
+  // the touch slop (~18 px), which would silently drop short strokes that
+  // Hanzi Writer grades. Like Hanzi Writer, a tap is a single-point stroke,
+  // which the quiz ignores. Only one pointer draws at a time.
+
+  void _onPointerDown(PointerDownEvent e) {
     final positioner = _positioner;
-    if (!_acceptsInput || positioner == null) return;
-    final p = d.localPosition;
+    if (_activePointer != null || !_acceptsInput || positioner == null) return;
+    if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryMouseButton) {
+      return;
+    }
+    final p = e.localPosition;
+    _activePointer = e.pointer;
     _activeStroke = _animation!.beginUserStroke(p);
     _activePoints
       ..clear()
@@ -166,27 +199,33 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
     _repaint.value++;
   }
 
-  void _onPanUpdate(DragUpdateDetails d) {
+  void _onPointerMove(PointerMoveEvent e) {
     final id = _activeStroke;
     final positioner = _positioner;
-    if (id == null || positioner == null) return;
-    final p = d.localPosition;
+    if (e.pointer != _activePointer || id == null || positioner == null) {
+      return;
+    }
+    final p = e.localPosition;
     _animation!.extendUserStroke(id, p);
     _activePoints.add(positioner.toCharacterSpace(p.dx, p.dy));
     _repaint.value++;
   }
 
-  void _onPanCancel() {
+  /// The system took the pointer away: fade the stroke without grading it.
+  void _onPointerCancel(PointerCancelEvent e) {
     final id = _activeStroke;
-    if (id == null) return;
+    if (e.pointer != _activePointer || id == null) return;
+    _activePointer = null;
     _activeStroke = null;
+    _activePoints.clear();
     _animation!.endUserStroke(id, _now);
     _ensureTicking();
   }
 
-  void _onPanEnd(DragEndDetails _) {
+  void _onPointerUp(PointerUpEvent e) {
     final id = _activeStroke;
-    if (id == null) return;
+    if (e.pointer != _activePointer || id == null) return;
+    _activePointer = null;
     _activeStroke = null;
     final now = _now;
     final animation = _animation!;
@@ -250,12 +289,12 @@ class _StrokeQuizWidgetState extends State<StrokeQuizWidget>
         return Center(
           child: SizedBox.square(
             dimension: side,
-            child: GestureDetector(
-              dragStartBehavior: DragStartBehavior.down,
-              onPanStart: _onPanStart,
-              onPanUpdate: _onPanUpdate,
-              onPanEnd: _onPanEnd,
-              onPanCancel: _onPanCancel,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _onPointerDown,
+              onPointerMove: _onPointerMove,
+              onPointerUp: _onPointerUp,
+              onPointerCancel: _onPointerCancel,
               child: CustomPaint(
                 size: Size.square(side),
                 painter: StrokeQuizPainter(
