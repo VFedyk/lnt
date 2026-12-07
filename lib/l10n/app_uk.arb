@@ -628,6 +628,7 @@
       "char": { "type": "String" }
     }
   },
+  "strokeDataLoadFailed": "Не вдалося завантажити дані про риси цього ієрогліфа.",
   "strokeProgress": "{done}/{total}",
   "@strokeProgress": {
     "placeholders": {

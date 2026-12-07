@@ -4,7 +4,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../service_locator.dart';
 import '../../utils/constants.dart';
 import '../../utils/radicals.dart';
-import '../widgets/shared/hanzi_writer_widget.dart';
+import '../widgets/shared/stroke_quiz/stroke_quiz_events.dart';
+import '../widgets/shared/stroke_quiz/stroke_quiz_widget.dart';
 
 class RadicalWritingScreen extends StatefulWidget {
   final Radical radical;
@@ -20,23 +21,23 @@ class _RadicalWritingScreenState extends State<RadicalWritingScreen> {
   int _totalStrokes = 0;
   int _mistakes = 0;
 
-  void _onEvent(HanziWriterEvent event) {
+  void _onEvent(StrokeQuizEvent event) {
     if (!mounted) return;
     switch (event) {
-      case HanziWriterStrokeEvent(:final strokeNum, :final totalStrokes):
+      case StrokeQuizCorrectStroke(:final strokeNum, :final totalStrokes):
         setState(() {
           _strokesDone = strokeNum + 1;
           _totalStrokes = totalStrokes;
         });
-      case HanziWriterMistakeEvent():
+      case StrokeQuizMistake():
         setState(() => _mistakes++);
-      case HanziWriterCompleteEvent(:final totalMistakes):
+      case StrokeQuizComplete(:final totalMistakes):
         setState(() {
           _mistakes = totalMistakes;
         });
         db.radicalProgress.recordCompletion(widget.radical.char);
         _showCompleteDialog();
-      case HanziWriterLoadErrorEvent():
+      case StrokeQuizLoadError():
         break;
     }
   }
@@ -139,11 +140,11 @@ class _RadicalWritingScreenState extends State<RadicalWritingScreen> {
 
           const SizedBox(height: AppConstants.spacingS),
 
-          // Hanzi Writer canvas
+          // Stroke quiz canvas
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(AppConstants.spacingM),
-              child: HanziWriterWidget(
+              child: StrokeQuizWidget(
                 key: _widgetKey,
                 character: widget.radical.char,
                 onEvent: _onEvent,

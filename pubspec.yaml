@@ -123,6 +123,12 @@ flutter:
     - assets/icon.png
     - assets/icon.svg
 
+    # Hanzi Writer stroke data for the 214 Kangxi radicals (offline radical
+    # writing practice) and the licences of the port and the data.
+    - assets/hanzi/radicals.json
+    - assets/hanzi/ARPHICPL.TXT
+    - assets/hanzi/HANZI_WRITER_LICENSE.txt
+
     # jieba_flutter dictionary files.
     # jieba_flutter loads these via bare "assets/" paths, so the consuming app
     # must declare them here as package assets for the Flutter asset bundle.

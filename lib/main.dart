@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'l10n/app_localizations_setup.dart';
@@ -25,6 +28,19 @@ void main() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
+
+  // The stroke quiz is a port of Hanzi Writer (MIT) using hanzi-writer-data
+  // (Arphic Public License). Registered for any future licence page.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      ['hanzi-writer'],
+      await rootBundle.loadString('assets/hanzi/HANZI_WRITER_LICENSE.txt'),
+    );
+    yield LicenseEntryWithLineBreaks(
+      ['hanzi-writer-data'],
+      await rootBundle.loadString('assets/hanzi/ARPHICPL.TXT'),
+    );
+  });
 
   setupServiceLocator();
   await reviewService.initialize();

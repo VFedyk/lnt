@@ -3218,6 +3218,12 @@ abstract class AppLocalizations {
   /// **'Writing: {char}'**
   String radicalWritingTitle(String char);
 
+  /// No description provided for @strokeDataLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load stroke data for this character.'**
+  String get strokeDataLoadFailed;
+
   /// No description provided for @strokeProgress.
   ///
   /// In en, this message translates to:

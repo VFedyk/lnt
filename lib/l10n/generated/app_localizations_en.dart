@@ -1769,6 +1769,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get strokeDataLoadFailed =>
+      'Couldn\'t load stroke data for this character.';
+
+  @override
   String strokeProgress(int done, int total) {
     return '$done/$total';
   }

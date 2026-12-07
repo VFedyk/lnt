@@ -6,6 +6,7 @@ import 'data/services/deepl_service.dart';
 import 'data/services/libretranslate_service.dart';
 import 'data/services/tts_service.dart';
 import 'data/services/chinese_segmentation_service.dart';
+import 'data/services/stroke_data_service.dart';
 import 'domain/repositories/collection_repository.dart';
 import 'domain/repositories/dictionary_repository.dart';
 import 'domain/repositories/language_repository.dart';
@@ -52,6 +53,7 @@ DataChangeNotifier get dataChanges => sl<DataChangeNotifier>();
 ChineseSegmentationService get chineseSegService =>
     sl<ChineseSegmentationService>();
 TextWordIndexService get textWordIndex => sl<TextWordIndexService>();
+StrokeDataService get strokeData => sl<StrokeDataService>();
 
 // Use case getters
 ReviewTerm get reviewTerm => sl<ReviewTerm>();
@@ -135,6 +137,9 @@ void setupServiceLocator() {
     () => LibreTranslateService(),
   );
   sl.registerLazySingleton<TtsService>(() => TtsService());
+
+  // Hanzi Writer stroke data: bundled radicals, CDN fallback, memory cache.
+  sl.registerLazySingleton<StrokeDataService>(() => StrokeDataService());
 
   // Chinese segmentation — registered as a singleton so the jieba dictionary
   // is only loaded once. init() is called lazily on first use inside the service.

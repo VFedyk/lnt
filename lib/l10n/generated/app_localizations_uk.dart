@@ -1784,6 +1784,10 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get strokeDataLoadFailed =>
+      'Не вдалося завантажити дані про риси цього ієрогліфа.';
+
+  @override
   String strokeProgress(int done, int total) {
     return '$done/$total';
   }
