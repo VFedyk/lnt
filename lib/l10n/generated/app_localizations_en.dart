@@ -1056,6 +1056,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fontSize => 'Font Size';
 
   @override
+  String get decreaseFontSize => 'Decrease font size';
+
+  @override
+  String get increaseFontSize => 'Increase font size';
+
+  @override
   String get markAllKnown => 'Mark All Known';
 
   @override

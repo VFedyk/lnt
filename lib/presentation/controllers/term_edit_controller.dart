@@ -9,6 +9,7 @@ import '../../domain/entities/term_sentence.dart';
 import '../../domain/entities/translation_result.dart';
 import '../../domain/value_objects/translation_provider.dart';
 import '../../service_locator.dart';
+import '../../services/settings_service.dart';
 import 'base_controller.dart';
 
 class TermEditResult {
@@ -75,6 +76,15 @@ class TermEditController extends BaseController {
   final Set<String> pendingDeleted = {};
   Map<String, String> sentenceSourceTitles = {};
   bool sentencesLoading = false;
+
+  /// Font size of the sentence list, persisted across screens.
+  double sentenceFontSize = SettingsService.defaultTermSentencesFontSize;
+  static const double sentenceFontSizeStep = 2.0;
+
+  bool get canDecreaseSentenceFont =>
+      sentenceFontSize > SettingsService.minTermSentencesFontSize;
+  bool get canIncreaseSentenceFont =>
+      sentenceFontSize < SettingsService.maxTermSentencesFontSize;
 
   // Per-word history (loaded when term.id != null).
   bool historyLoading = false;
@@ -165,8 +175,29 @@ class TermEditController extends BaseController {
       _loadAutoFillSettings(),
       _loadHistory(),
       loadSentences(),
+      _loadSentenceFontSize(),
     ]);
     _initialTranslationSig = _translationSignature();
+  }
+
+  Future<void> _loadSentenceFontSize() async {
+    final size = await settings.getTermSentencesFontSize();
+    if (isDisposed) return;
+    sentenceFontSize = size;
+    safeNotify();
+  }
+
+  /// Steps the sentence font size by [steps] × [sentenceFontSizeStep],
+  /// clamped to the allowed range, and persists it.
+  Future<void> changeSentenceFontSize(int steps) async {
+    final next = (sentenceFontSize + steps * sentenceFontSizeStep).clamp(
+      SettingsService.minTermSentencesFontSize,
+      SettingsService.maxTermSentencesFontSize,
+    );
+    if (next == sentenceFontSize) return;
+    sentenceFontSize = next;
+    safeNotify();
+    await settings.setTermSentencesFontSize(next);
   }
 
   Future<void> _loadAutoFillSettings() async {

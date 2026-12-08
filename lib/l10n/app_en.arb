@@ -528,6 +528,8 @@
   "nextChapter": "Next chapter",
   "wordList": "Word List",
   "fontSize": "Font Size",
+  "decreaseFontSize": "Decrease font size",
+  "increaseFontSize": "Increase font size",
   "markAllKnown": "Mark All Known",
   "markedAsFinished": "Marked as Finished",
   "markAsFinished": "Mark as Finished",

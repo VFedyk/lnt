@@ -1060,6 +1060,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get fontSize => 'Розмір шрифту';
 
   @override
+  String get decreaseFontSize => 'Зменшити шрифт';
+
+  @override
+  String get increaseFontSize => 'Збільшити шрифт';
+
+  @override
   String get markAllKnown => 'Позначити все відомим';
 
   @override

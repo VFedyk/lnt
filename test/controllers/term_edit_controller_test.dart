@@ -209,6 +209,34 @@ void main() {
     ctrl.dispose();
   });
 
+  group('sentence font size', () {
+    test('loads default, steps, clamps and persists', () async {
+      final ctrl = await makeController();
+      expect(ctrl.sentenceFontSize, 16.0);
+
+      await ctrl.changeSentenceFontSize(1);
+      expect(ctrl.sentenceFontSize, 18.0);
+      expect(await settings.getTermSentencesFontSize(), 18.0);
+
+      for (var i = 0; i < 20; i++) {
+        await ctrl.changeSentenceFontSize(1);
+      }
+      expect(ctrl.sentenceFontSize, 32.0);
+      expect(ctrl.canIncreaseSentenceFont, isFalse);
+
+      for (var i = 0; i < 20; i++) {
+        await ctrl.changeSentenceFontSize(-1);
+      }
+      expect(ctrl.sentenceFontSize, 12.0);
+      expect(ctrl.canDecreaseSentenceFont, isFalse);
+      ctrl.dispose();
+
+      final next = await makeController();
+      expect(next.sentenceFontSize, 12.0);
+      next.dispose();
+    });
+  });
+
   group('AI auto-fill', () {
     test('both settings off (default): claimAutoFill returns all-false',
         () async {

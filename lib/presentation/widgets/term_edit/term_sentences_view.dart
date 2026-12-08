@@ -119,16 +119,39 @@ class TermSentencesView extends StatelessWidget {
           ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppConstants.spacingS),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.tonalIcon(
-              onPressed: () async {
-                final text = await _promptSentence(context);
-                if (text != null) controller.addSentence(text);
-              },
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addSentence),
-            ),
+          child: Row(
+            children: [
+              Flexible(
+                child: FilledButton.tonalIcon(
+                  onPressed: () async {
+                    final text = await _promptSentence(context);
+                    if (text != null) controller.addSentence(text);
+                  },
+                  icon: const Icon(Icons.add),
+                  label: Text(
+                    l10n.addSentence,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                key: const ValueKey('sentenceFontDecrease'),
+                icon: const Icon(Icons.text_decrease),
+                tooltip: l10n.decreaseFontSize,
+                onPressed: controller.canDecreaseSentenceFont
+                    ? () => controller.changeSentenceFontSize(-1)
+                    : null,
+              ),
+              IconButton(
+                key: const ValueKey('sentenceFontIncrease'),
+                icon: const Icon(Icons.text_increase),
+                tooltip: l10n.increaseFontSize,
+                onPressed: controller.canIncreaseSentenceFont
+                    ? () => controller.changeSentenceFontSize(1)
+                    : null,
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -157,6 +180,7 @@ class TermSentencesView extends StatelessWidget {
                           sentence: s.text,
                           termText: termText,
                           status: termStatus,
+                          fontSize: controller.sentenceFontSize,
                           textAlign: TextAlign.start,
                           maxLines: null,
                           italic: false,

@@ -2021,6 +2021,18 @@ abstract class AppLocalizations {
   /// **'Font Size'**
   String get fontSize;
 
+  /// No description provided for @decreaseFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease font size'**
+  String get decreaseFontSize;
+
+  /// No description provided for @increaseFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase font size'**
+  String get increaseFontSize;
+
   /// No description provided for @markAllKnown.
   ///
   /// In en, this message translates to:

@@ -50,6 +50,12 @@ class SettingsService {
   static const double minReaderFontSize = 12.0;
   static const double maxReaderFontSize = 32.0;
 
+  // Term-edit Sentences tab
+  static const String _termSentencesFontSizeKey = 'term_sentences_font_size';
+  static const double defaultTermSentencesFontSize = 16.0;
+  static const double minTermSentencesFontSize = 12.0;
+  static const double maxTermSentencesFontSize = 32.0;
+
   // LibreTranslate settings
   static const String _libreTranslateUrlKey = 'libretranslate_url';
   static const String _libreTranslateApiKeyKey = 'libretranslate_api_key';
@@ -219,6 +225,22 @@ class SettingsService {
     await prefs.setDouble(
       _readerFontSizeKey,
       value.clamp(minReaderFontSize, maxReaderFontSize),
+    );
+  }
+
+  /// Font size of the example sentences on the term-edit Sentences tab.
+  Future<double> getTermSentencesFontSize() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getDouble(_termSentencesFontSizeKey) ??
+        defaultTermSentencesFontSize;
+    return value.clamp(minTermSentencesFontSize, maxTermSentencesFontSize);
+  }
+
+  Future<void> setTermSentencesFontSize(double value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(
+      _termSentencesFontSizeKey,
+      value.clamp(minTermSentencesFontSize, maxTermSentencesFontSize),
     );
   }
 
