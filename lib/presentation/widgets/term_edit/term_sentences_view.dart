@@ -176,14 +176,23 @@ class TermSentencesView extends StatelessWidget {
                     ];
                     return Card(
                       child: ListTile(
-                        title: HighlightedSentence(
-                          sentence: s.text,
-                          termText: termText,
-                          status: termStatus,
-                          fontSize: controller.sentenceFontSize,
-                          textAlign: TextAlign.start,
-                          maxLines: null,
-                          italic: false,
+                        title: ValueListenableBuilder<TextEditingValue>(
+                          // Follow the term as edited on the Edit tab, not
+                          // the text the screen was opened with.
+                          valueListenable: controller.termController,
+                          builder: (context, value, _) {
+                            final live = value.text.trim();
+                            return HighlightedSentence(
+                              sentence: s.text,
+                              termText: live.isNotEmpty ? live : termText,
+                              status: termStatus,
+                              language: controller.selectedLanguage,
+                              fontSize: controller.sentenceFontSize,
+                              textAlign: TextAlign.start,
+                              maxLines: null,
+                              italic: false,
+                            );
+                          },
                         ),
                         subtitle: Text(subtitleParts.join(' · ')),
                         trailing: Row(

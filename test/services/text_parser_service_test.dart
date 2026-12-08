@@ -285,6 +285,37 @@ void main() {
     });
   });
 
+  group('findAllOccurrences', () {
+    List<String> found(String s, String term, {Language? language}) =>
+        TextParserService.findAllOccurrences(s, term, language: language)
+            .map((r) => s.substring(r.start, r.end))
+            .toList();
+
+    test('returns every whole-word match, case-insensitively', () {
+      expect(found('Cat and cat, not cats. CAT!', 'cat'), ['Cat', 'cat', 'CAT']);
+    });
+
+    test('matches multi-word terms more than once', () {
+      expect(
+        found('mother tongue, my mother tongue', 'mother tongue'),
+        ['mother tongue', 'mother tongue'],
+      );
+    });
+
+    test('character-split languages match substrings', () {
+      final zh = Language(
+        name: 'Chinese',
+        languageCode: 'zh',
+        splitByCharacter: true,
+      );
+      expect(found('我喜欢猫。猫很可爱。', '猫', language: zh), ['猫', '猫']);
+    });
+
+    test('empty term yields nothing', () {
+      expect(TextParserService.findAllOccurrences('anything', ''), isEmpty);
+    });
+  });
+
   group('normalizeWord', () {
     test('lowercases and trims', () {
       expect(parser.normalizeWord(' Hello '), 'hello');

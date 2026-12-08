@@ -4,8 +4,8 @@ import '../../../domain/entities/language.dart';
 import '../../../services/text_parser_service.dart';
 import '../../theme/term_status_ui.dart';
 
-/// Renders [sentence] with the first case-insensitive occurrence of [termText]
-/// bolded in the term's status colour. Falls back to plain text when the term
+/// Renders [sentence] with every case-insensitive, word-boundary occurrence of
+/// [termText] bolded in the term's status colour. Falls back to plain text when the term
 /// isn't found in the sentence.
 ///
 /// Shared by the flashcard and cloze review screens and the term-edit
@@ -43,13 +43,13 @@ class HighlightedSentence extends StatelessWidget {
       fontStyle: italic ? FontStyle.italic : FontStyle.normal,
     );
 
-    final range = TextParserService.findOccurrence(
+    final ranges = TextParserService.findAllOccurrences(
       sentence,
       termText.toLowerCase(),
       language: language,
     );
 
-    if (range == null) {
+    if (ranges.isEmpty) {
       return Text(
         sentence,
         style: baseStyle,
@@ -59,26 +59,28 @@ class HighlightedSentence extends StatelessWidget {
       );
     }
 
-    final before = sentence.substring(0, range.start);
-    final match = sentence.substring(range.start, range.end);
-    final after = sentence.substring(range.end);
+    final highlight = TextStyle(
+      fontWeight: FontWeight.bold,
+      color: TermStatusUI.colorFor(status),
+      fontStyle: FontStyle.normal,
+    );
+    final spans = <TextSpan>[];
+    var cursor = 0;
+    for (final r in ranges) {
+      if (r.start > cursor) {
+        spans.add(TextSpan(text: sentence.substring(cursor, r.start)));
+      }
+      spans.add(
+        TextSpan(text: sentence.substring(r.start, r.end), style: highlight),
+      );
+      cursor = r.end;
+    }
+    if (cursor < sentence.length) {
+      spans.add(TextSpan(text: sentence.substring(cursor)));
+    }
 
-    return RichText(
-      text: TextSpan(
-        style: baseStyle,
-        children: [
-          TextSpan(text: before),
-          TextSpan(
-            text: match,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: TermStatusUI.colorFor(status),
-              fontStyle: FontStyle.normal,
-            ),
-          ),
-          TextSpan(text: after),
-        ],
-      ),
+    return Text.rich(
+      TextSpan(style: baseStyle, children: spans),
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: maxLines != null ? TextOverflow.ellipsis : TextOverflow.clip,

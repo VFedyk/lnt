@@ -163,34 +163,42 @@ class TextParserService {
     String termLowerText, {
     Language? language,
   }) {
-    if (termLowerText.isEmpty) return null;
+    final all = findAllOccurrences(sentence, termLowerText, language: language);
+    return all.isEmpty ? null : all.first;
+  }
+
+  /// Every non-overlapping occurrence of [termLowerText] in [sentence], in
+  /// order, with the same word-boundary rules as [findOccurrence].
+  static List<({int start, int end})> findAllOccurrences(
+    String sentence,
+    String termLowerText, {
+    Language? language,
+  }) {
+    final term = termLowerText.trim().toLowerCase();
+    if (term.isEmpty) return const [];
+    final out = <({int start, int end})>[];
 
     if (language?.splitByCharacter == true) {
-      final idx = sentence.toLowerCase().indexOf(termLowerText);
-      if (idx < 0) return null;
-      return (start: idx, end: idx + termLowerText.length);
+      final lower = sentence.toLowerCase();
+      var from = 0;
+      while (true) {
+        final idx = lower.indexOf(term, from);
+        if (idx < 0) break;
+        out.add((start: idx, end: idx + term.length));
+        from = idx + term.length;
+      }
+      return out;
     }
 
     final regex = RegExp(_staticWordPattern(language), unicode: true);
     final matches = regex.allMatches(sentence).toList();
-    if (matches.isEmpty) return null;
+    if (matches.isEmpty) return const [];
 
-    final parts = termLowerText
-        .split(_whitespaceRun)
-        .where((p) => p.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) return null;
+    final parts =
+        term.split(_whitespaceRun).where((p) => p.isNotEmpty).toList();
 
-    if (parts.length == 1) {
-      for (final m in matches) {
-        if (m.group(0)!.toLowerCase() == parts[0]) {
-          return (start: m.start, end: m.end);
-        }
-      }
-      return null;
-    }
-
-    for (var i = 0; i + parts.length <= matches.length; i++) {
+    var i = 0;
+    while (i + parts.length <= matches.length) {
       var ok = true;
       for (var j = 0; j < parts.length; j++) {
         if (matches[i + j].group(0)!.toLowerCase() != parts[j]) {
@@ -199,13 +207,16 @@ class TextParserService {
         }
       }
       if (ok) {
-        return (
+        out.add((
           start: matches[i].start,
           end: matches[i + parts.length - 1].end,
-        );
+        ));
+        i += parts.length;
+      } else {
+        i++;
       }
     }
-    return null;
+    return out;
   }
 
   // ─── Private helpers ───────────────────────────────────────────────────────

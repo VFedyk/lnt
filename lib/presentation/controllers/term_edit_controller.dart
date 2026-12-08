@@ -110,6 +110,11 @@ class TermEditController extends BaseController {
   bool get hasAnyTranslationProvider => hasDeepL || hasLibreTranslate;
   bool get hasMultipleTranslationProviders => hasDeepL && hasLibreTranslate;
 
+  /// The currently selected language, once languages have loaded.
+  Language? get selectedLanguage => languages
+      .cast<Language?>()
+      .firstWhere((l) => l?.id == selectedLanguageId, orElse: () => null);
+
   String get selectedLanguageCode {
     final found = languages.cast<Language?>().firstWhere(
       (l) => l?.id == selectedLanguageId,
